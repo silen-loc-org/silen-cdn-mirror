@@ -4,7 +4,7 @@ use crate::config::AppConfig;
 use crate::docs;
 use crate::files::{FIXI_JS, TACHYONS_CSS};
 use crate::views::index_page;
-use actix_web::{web, HttpResponse, Responder, get};
+use actix_web::{HttpResponse, Responder, get, web};
 
 /// Serve the main index page
 #[get("/")]

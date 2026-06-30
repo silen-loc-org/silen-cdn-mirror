@@ -1,7 +1,7 @@
 //! Documentation serving and markdown parsing
 
 use crate::files::*;
-use actix_web::{get, HttpRequest, HttpResponse, Responder};
+use actix_web::{HttpRequest, HttpResponse, Responder, get};
 use std::path::PathBuf;
 
 /// Get skill content by name
@@ -32,7 +32,7 @@ pub fn get_skill_description(name: &str) -> &str {
 pub fn format_size(bytes: usize) -> String {
     const KB: usize = 1024;
     const MB: usize = KB * 1024;
-    
+
     if bytes >= MB {
         format!("{:.2} MB", bytes as f64 / MB as f64)
     } else if bytes >= KB {
@@ -48,10 +48,10 @@ pub fn parse_markdown(content: &str) -> String {
     let mut in_code_block = false;
     let mut in_list = false;
     let mut in_table = false;
-    
+
     for line in content.lines() {
         let trimmed = line.trim();
-        
+
         if trimmed.starts_with("# ") {
             output.push_str(&format!("<h1>{}</h1>", &trimmed[2..]));
         } else if trimmed.starts_with("## ") {
@@ -62,7 +62,10 @@ pub fn parse_markdown(content: &str) -> String {
             output.push_str(&format!("<h4>{}</h4>", &trimmed[5..]));
         } else if trimmed.starts_with("---") {
             continue;
-        } else if trimmed.starts_with("```html") || trimmed.starts_with("```javascript") || trimmed.starts_with("```") {
+        } else if trimmed.starts_with("```html")
+            || trimmed.starts_with("```javascript")
+            || trimmed.starts_with("```")
+        {
             output.push_str("<pre class=\"pa2 bg-black-10 code overflow-auto\">");
             in_code_block = true;
         } else if trimmed == "```" {
@@ -76,7 +79,11 @@ pub fn parse_markdown(content: &str) -> String {
                 output.push_str("<table class=\"collapse\">");
                 in_table = true;
             }
-            let cells: Vec<&str> = trimmed.split('|').map(|s| s.trim()).filter(|s| !s.is_empty()).collect();
+            let cells: Vec<&str> = trimmed
+                .split('|')
+                .map(|s| s.trim())
+                .filter(|s| !s.is_empty())
+                .collect();
             if cells.len() > 1 {
                 output.push_str("<tr>");
                 for cell in cells {
@@ -112,7 +119,7 @@ pub fn parse_markdown(content: &str) -> String {
             output.push_str(&format!("<p>{}</p>", trimmed));
         }
     }
-    
+
     if in_code_block {
         output.push_str("</pre>");
     }
@@ -122,7 +129,7 @@ pub fn parse_markdown(content: &str) -> String {
     if in_table {
         output.push_str("</table>");
     }
-    
+
     output
 }
 
@@ -131,11 +138,13 @@ pub fn parse_markdown(content: &str) -> String {
 pub async fn serve_docs(req: HttpRequest) -> impl Responder {
     let name: PathBuf = req.match_info().query("name").parse().unwrap();
     let skill_name = name.to_string_lossy();
-    
+
     if let Some(content) = get_skill_content(&skill_name) {
         let html_content = parse_markdown(content);
-        return HttpResponse::Ok().content_type("text/html").body(html_content);
+        return HttpResponse::Ok()
+            .content_type("text/html")
+            .body(html_content);
     }
-    
+
     HttpResponse::NotFound().body("Documentation not found")
 }
