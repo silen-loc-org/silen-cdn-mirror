@@ -1,42 +1,42 @@
 //! HTML views and components
 
 use crate::docs::format_size;
-use crate::files::{FileInfo, VENDOR_FILES, SKILL_FILES};
-use maud::{html, Markup, PreEscaped};
+use crate::files::{FileInfo, SKILL_FILES, VENDOR_FILES};
+use maud::{Markup, html};
 
 /// Render a file row for the vendor files table
-pub fn file_row(file: &FileInfo) -> Markup {
+pub fn file_row(file: &FileInfo, base_url: &str) -> Markup {
     let size = format_size(file.size);
-    let cdn_url = format!("https://cdn.silen.dev/{}", file.path);
-    let download_url = format!("https://cdn.silen.dev/{}", file.path);
-    
+    let cdn_url = format!("{}/{}", base_url, file.path);
+    let download_url = format!("curl {}/{} > {}", base_url, file.path, file.name);
+
     html! {
         tr class="bb b--black-10 hover-bg-light-gray" {
             td class="pa2" { (file.name) }
             td class="pa2" { (size) }
             td class="pa2" { code class="f5" { (cdn_url) } }
-            td class="pa2" { code class="f5" { (PreEscaped(format!("curl -O {}", download_url))) } }
+            td class="pa2" { code class="f5" { (download_url) } }
         }
     }
 }
 
 /// Render a skill row for the documentation table
-pub fn skill_row(file: &FileInfo) -> Markup {
+pub fn skill_row(file: &FileInfo, base_url: &str) -> Markup {
     let name = file.name;
     let description = crate::docs::get_skill_description(name);
-    let view_url = format!("/docs/{}", file.path);
-    
+    let download_url = format!("{}/docs/{}", base_url, file.path);
+
     html! {
         tr class="bb b--black-10 hover-bg-light-gray" {
             td class="pa2 fw6" { (name) }
             td class="pa2" { (description) }
-            td class="pa2" { a class="link f5" href=(view_url) { "View" } }
+            td class="pa2" { code class="f5" { (download_url) } }
         }
     }
 }
 
 /// Render the main index page
-pub fn index_page() -> Markup {
+pub fn index_page(base_url: &str) -> Markup {
     html! {
         (maud::DOCTYPE)
         html lang="en" {
@@ -44,17 +44,15 @@ pub fn index_page() -> Markup {
                 meta charset="utf-8";
                 meta name="viewport" content="width=device-width, initial-scale=1";
                 title { "fixi CDN" }
-                style { (PreEscaped(String::from_utf8_lossy(crate::files::TACHYONS_CSS))) }
-                script { (PreEscaped(String::from_utf8_lossy(crate::files::FIXI_JS))) }
+                link rel="stylesheet" href=(format!("{}/tachyons.css", base_url));
+                script src=(format!("{}/the-fixi-project@0.1.1.min.js", base_url)) { }
             }
             body class="ma0 pa0 min-vh-100 bg-near-white" {
                 (header())
                 main class="pa4" {
-                    (vendor_section())
-                    (docs_section())
-                    (quick_start_section())
+                    (vendor_section(base_url))
+                    (docs_section(base_url))
                 }
-                (footer())
             }
         }
     }
@@ -77,12 +75,12 @@ fn header() -> Markup {
 }
 
 /// Render the vendor files section
-fn vendor_section() -> Markup {
+fn vendor_section(base_url: &str) -> Markup {
     html! {
         section class="mb5" {
             h2 class="f3 fw6 mb3" { "Vendor Files" }
             p class="mb3" { "Pre-built JavaScript and CSS files ready to use." }
-            
+
             div class="overflow-auto" {
                 table class="collapse" {
                     thead {
@@ -95,7 +93,7 @@ fn vendor_section() -> Markup {
                     }
                     tbody {
                         @for file in VENDOR_FILES {
-                            (file_row(file))
+                            (file_row(file, base_url))
                         }
                     }
                 }
@@ -105,75 +103,27 @@ fn vendor_section() -> Markup {
 }
 
 /// Render the documentation section
-fn docs_section() -> Markup {
+fn docs_section(base_url: &str) -> Markup {
     html! {
         section class="mb5" {
             h2 class="f3 fw6 mb3" { "Documentation" }
             p class="mb3" { "Skill documentation for the fixi ecosystem." }
-            
+
             div class="overflow-auto" {
                 table class="collapse" {
                     thead {
                         tr class="bb b--black-10" {
                             th class="pa2 tl f5 fw6" { "Skill" }
                             th class="pa2 tl f5 fw6" { "Description" }
-                            th class="pa2 tl f5 fw6" { "View" }
+                            th class="pa2 tl f5 fw6" { "Download" }
                         }
                     }
                     tbody {
                         @for file in SKILL_FILES {
-                            (skill_row(file))
+                            (skill_row(file, base_url))
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-/// Render the quick start section
-fn quick_start_section() -> Markup {
-    html! {
-        section class="mb5" {
-            h2 class="f3 fw6 mb3" { "Quick Start" }
-            
-            div class="bg-light-gray pa3 br2" {
-                h3 class="f4 fw6 mb2" { "Using fixi with CDN" }
-                pre class="pa2 bg-black-10 code overflow-auto" {
-                    code {
-                        (PreEscaped("<script src=\"https://cdn.silen.dev/the-fixi-project@0.1.1.min.js\"></script>\n\n<!-- Simple button that loads content -->\n<button fx-action=\"/api/data\" fx-target=\"#output\" fx-swap=\"innerHTML\">\n  Load Data\n</button>\n<div id=\"output\"></div>"))
-                    }
-                }
-            }
-            
-            div class="bg-light-gray pa3 br2 mt3" {
-                h3 class="f4 fw6 mb2" { "Download with curl" }
-                pre class="pa2 bg-black-10 code overflow-auto" {
-                    code {
-                        (PreEscaped("# Download the fixi bundle\ncurl -O https://cdn.silen.dev/the-fixi-project@0.1.1.min.js\n\n# Download tachyons CSS\ncurl -O https://cdn.silen.dev/tachyons.css"))
-                    }
-                }
-            }
-        }
-    }
-}
-
-/// Render the footer
-fn footer() -> Markup {
-    html! {
-        footer class="bg-black-10 pa3" {
-            p class="f5 fw4 lh-copy white-70" {
-                "Powered by "
-                a class="link white-70" href="https://github.com/11ty/fixi" { "fixi" }
-                ", "
-                a class="link white-70" href="https://github.com/lf-gales/moxi" { "moxi" }
-                ", "
-                a class="link white-70" href="https://github.com/lf-gales/paxi" { "paxi" }
-                ", "
-                a class="link white-70" href="https://github.com/lf-gales/ssexi" { "ssexi" }
-                ", "
-                a class="link white-70" href="https://github.com/lf-gales/rexi" { "rexi" }
-                ". Served by Actix-Web."
             }
         }
     }

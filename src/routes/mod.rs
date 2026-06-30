@@ -1,14 +1,18 @@
 //! HTTP route handlers
 
-use actix_web::{get, HttpResponse, Responder};
-use crate::files::{TACHYONS_CSS, FIXI_JS};
-use crate::views::index_page;
+use crate::config::AppConfig;
 use crate::docs;
+use crate::files::{FIXI_JS, TACHYONS_CSS};
+use crate::views::index_page;
+use actix_web::{web, HttpResponse, Responder, get};
 
 /// Serve the main index page
 #[get("/")]
-pub async fn index() -> impl Responder {
-    HttpResponse::Ok().content_type("text/html").body(index_page().into_string())
+pub async fn index(config: web::Data<AppConfig>) -> impl Responder {
+    let base_url = config.base_url();
+    HttpResponse::Ok()
+        .content_type("text/html")
+        .body(index_page(&base_url).into_string())
 }
 
 /// Serve tachyons CSS
