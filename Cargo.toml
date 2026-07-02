@@ -1,12 +1,31 @@
-[package]
-name = "cdn"
-version = "0.1.0"
-edition = "2024"
-
 [dependencies]
 actix-web = "4"
-maud = { version = "0.27.0", features = ["actix-web"] }
-tokio = { version = "1", features = ["full"] }
+
+[dependencies.maud]
+features = ["actix-web"]
+version = "0.27.0"
 
 [dependencies.time]
 version = "=0.3.15"
+
+[dependencies.tokio]
+features = ["full"]
+version = "1"
+
+[package]
+edition = "2024"
+name = "cdn"
+version = "0.1.5"
+
+[spruce]
+additional_tools = []
+excludes = ["justfile"]
+includes = [
+    "Cargo.lock",
+    "Cargo.toml",
+    "src",
+    "vendor",
+]
+mode = "alpha"
+namespace = "silenloc"
+runtime_deps = []
