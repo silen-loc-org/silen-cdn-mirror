@@ -15,7 +15,7 @@ version = "1"
 [package]
 edition = "2024"
 name = "cdn"
-version = "0.1.5"
+version = "0.1.6"
 
 [spruce]
 additional_tools = []
