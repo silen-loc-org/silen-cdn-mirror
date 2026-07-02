@@ -2,6 +2,9 @@ export PORT := "8080"
 export CDN_HOST := "localhost"
 
 
+watch:
+    watchexec -v --clear -e rs --restart "clear && cargo run"
+
 run:
     cargo run
 
@@ -16,5 +19,3 @@ verify:
     cargo check
     cargo clippy
     cargo test
-
-
